@@ -513,6 +513,7 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <button id="perf-compact-btn" onclick="toggleStageCompact()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Full</button>
                 <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800">
                     <span class="text-[10px] font-bold uppercase text-slate-400">Per Row</span>
                     <input id="perf-per-row-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerRow(this.value)" class="w-16 sm:w-20 accent-indigo-500 cursor-pointer" />
@@ -625,6 +626,7 @@
                     darkMode: false,
                     zoom: 1,
                     compact: false,
+                    stageCompact: false,
                     sectionsPerRow: 4,
                     gdriveClientId: '',
                     lastSynced: null
@@ -762,6 +764,17 @@
             const densityBtn = document.getElementById('density-btn');
             if (densityBtn) densityBtn.textContent = data.settings.compact ? 'Compact' : 'Comfortable';
 
+            const perfCompactBtn = document.getElementById('perf-compact-btn');
+            if (perfCompactBtn) {
+                if (data.settings.stageCompact) {
+                    perfCompactBtn.textContent = 'Compact';
+                    perfCompactBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500 transition';
+                } else {
+                    perfCompactBtn.textContent = 'Full';
+                    perfCompactBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+                }
+            }
+
             const cidInput = document.getElementById('gdrive-client-id');
             if (cidInput) cidInput.value = data.settings.gdriveClientId || '';
 
@@ -803,6 +816,13 @@
             saveData();
             applySettings();
             renderChartBlocks();
+        }
+
+        function toggleStageCompact() {
+            data.settings.stageCompact = !data.settings.stageCompact;
+            saveData();
+            applySettings();
+            renderPerformanceMode();
         }
 
         // ==================== NAVIGATION ====================
@@ -1627,12 +1647,25 @@
                 nav.classList.add('hidden');
             }
 
+            const isCompact = !!data.settings.stageCompact;
+            const perfGrid = document.getElementById('perf-grid');
+            perfGrid.style.gap = isCompact ? '8px' : '12px';
+
             let cumulativeBar = 1;
-            document.getElementById('perf-grid').innerHTML = song.blocks.map(b => {
+            perfGrid.innerHTML = song.blocks.map(b => {
                 const startBar = cumulativeBar;
                 const endBar = cumulativeBar + (parseInt(b.bars, 10) || 0) - 1;
                 cumulativeBar = endBar + 1;
                 const color = b.color || SECTION_COLORS[b.form] || '#64748b';
+
+                if (isCompact) {
+                    return `
+                    <div style="border-top: 5px solid ${color};" class="perf-grid-card bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2.5 flex flex-col items-center justify-center text-center gap-1">
+                        <span style="color: ${color};" class="text-base sm:text-lg font-extrabold uppercase tracking-tight leading-tight truncate max-w-full">${escapeHtml(b.form)}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-white text-sm sm:text-base font-extrabold leading-none">${b.bars}</span>
+                    </div>`;
+                }
+
                 return `
                 <div style="border-top: 6px solid ${color};" class="perf-grid-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
