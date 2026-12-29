@@ -23,11 +23,10 @@
                     },
                 }
             }
-        }
+        };
     </script>
 
     <style>
-        /* Smooth transitions and base typography */
         * {
             box-sizing: border-box;
         }
@@ -36,86 +35,25 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* CSS custom variable for global zoom / text scaling */
         :root {
             --chart-scale: 1;
             --sections-per-row: 4;
         }
 
-        /* Horizontal Row-Flow Grid: exactly N sections per line, wrapping cleanly */
-        .chart-row-flow {
-            display: grid !important;
-            grid-auto-flow: row !important;
-            grid-template-columns: repeat(var(--sections-per-row, 4), minmax(0, 1fr)) !important;
-            gap: 12px !important;
-            height: auto !important;
-            max-height: none !important;
-            overflow: visible !important;
+        /* Strict Per-Row CSS Grid: N sections per line, wrapping cleanly */
+        .chart-row-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--sections-per-row, 4), minmax(0, 1fr));
+            grid-auto-flow: row;
+            gap: 12px;
             align-items: stretch;
         }
 
-        #perf-grid.chart-row-flow {
-            gap: 14px !important;
-        }
-
-        /* Keep cards cleanly sized within each grid column */
-        .chart-row-flow > .chart-grid-card,
-        .chart-row-flow > div {
-            min-width: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-        }
-
-        /* Dynamic Column-Flow vs Row-Flow Grid with readable min-width and smooth scrolling */
-        .chart-col-flow {
-            display: grid !important;
-            grid-auto-flow: column !important;
-            grid-template-rows: repeat(var(--sections-per-col, 4), minmax(120px, 1fr)) !important;
-            grid-auto-columns: minmax(260px, 1fr) !important;
-            gap: 12px !important;
-            height: auto !important;
-            max-height: none !important;
-            overflow-x: auto !important;
-            overflow-y: auto !important;
-            -webkit-overflow-scrolling: touch;
-            padding-bottom: 0.75rem;
-            align-items: stretch;
-        }
-
-        #perf-grid.chart-col-flow {
-            grid-auto-columns: minmax(280px, 1fr) !important;
-            grid-template-rows: repeat(var(--sections-per-col, 4), minmax(130px, 1fr)) !important;
-            padding-bottom: 1rem;
-        }
-
-        /* Adaptive card sizing inside Col Flow so all 3 tiers stay visible and never squish */
-        .chart-col-flow > .chart-grid-card,
-        .chart-col-flow > div {
-            min-width: 0 !important;
-            width: 100% !important;
-            min-height: 120px !important;
-            height: 100% !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-            overflow: visible !important;
-            padding: var(--col-card-pad) !important;
-            gap: 0.35rem !important;
-            font-size: calc(1rem * var(--chart-scale) * var(--col-card-font-scale)) !important;
-        }
-
-        .chart-col-flow textarea {
-            flex: 1 1 auto !important;
-            min-height: 2.5rem !important;
-            overflow-y: auto !important;
-            line-height: 1.3 !important;
-        }
-
-        .chart-col-flow p {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            line-height: 1.3 !important;
+        .chart-row-grid > .chart-grid-card,
+        .chart-row-grid > .perf-grid-card {
+            min-width: 0;
+            width: 100%;
+            height: 100%;
         }
 
         .chart-grid-card {
@@ -133,13 +71,11 @@
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
         }
 
-        /* Active block highlight during Measure Counter playback */
         .active-measure-card {
             box-shadow: 0 0 0 3px #10b981, 0 10px 25px -5px rgba(16, 185, 129, 0.35) !important;
             transform: translateY(-2px);
         }
 
-        /* Tap Tempo visual pulse animation */
         @keyframes beatPulse {
             0% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.45); opacity: 0.7; }
@@ -149,7 +85,6 @@
             animation: beatPulse 0.18s ease-out;
         }
 
-        /* Clean custom scrollbars */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -181,9 +116,6 @@
             .no-print {
                 display: none !important;
             }
-            .print-only {
-                display: block !important;
-            }
             .print-container {
                 width: 100% !important;
                 max-width: none !important;
@@ -193,6 +125,11 @@
                 border: none !important;
                 background: #ffffff !important;
             }
+            .chart-row-grid {
+                display: grid !important;
+                grid-template-columns: repeat(var(--sections-per-row, 4), minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
             .chart-grid-card {
                 break-inside: avoid;
                 page-break-inside: avoid;
@@ -201,11 +138,6 @@
                 background: #ffffff !important;
                 color: #0f172a !important;
                 font-size: 11px !important;
-            }
-            .print-grid {
-                display: grid !important;
-                grid-template-columns: repeat(var(--sections-per-row, 4), minmax(0, 1fr)) !important;
-                gap: 8px !important;
             }
             .print-meta-box {
                 border: 1px solid #cbd5e1 !important;
@@ -226,7 +158,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-    <!-- Toast Notification Container (replaces alert/confirm) -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Custom Confirm Modal -->
@@ -243,24 +175,24 @@
 
     <!-- Google Drive Sync & Backup Modal -->
     <div id="sync-modal" class="no-print hidden fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-                    <!-- Sections per Row Slider -->
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Per Row</span>
-                        <input id="per-row-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerRow(this.value)" class="w-16 sm:w-20 accent-indigo-600 cursor-pointer" />
-                        <span id="per-row-label" class="text-[11px] font-mono whitespace-nowrap">4 / row</span>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
+            <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
                     </div>
                     <div>
                         <h2 class="text-lg font-bold">Google Drive Sync & Backup</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Saves <code class="font-mono text-indigo-600 dark:text-indigo-400">drumcharts_library.json</code> privately to your Drive</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Saves <code class="font-mono text-indigo-600 dark:text-indigo-400">DrumCharts_Data.json</code> privately to your Drive</p>
                     </div>
                 </div>
-                <button onclick="closeSyncModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                <button onclick="closeSyncModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             <!-- Sync Status Banner -->
-            <div id="sync-status-box" class="mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between gap-2">
+            <div class="mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <span class="font-semibold text-slate-700 dark:text-slate-200">Status:</span>
                     <span id="sync-status-text" class="text-slate-600 dark:text-slate-300 ml-1">Not signed in (using local storage)</span>
@@ -276,23 +208,26 @@
                     <button onclick="saveClientId()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 transition">Save</button>
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                    Uses <code class="font-mono">drive.file</code> scope (only accesses the file this app creates). Add your Google Sites URL or hosting origin under <em>Authorized JavaScript origins</em> in Google Cloud Console.
+                    Uses <code class="font-mono">drive.file</code> scope (only accesses <code class="font-mono">DrumCharts_Data.json</code>). Add your GitHub Pages origin (e.g. <code class="font-mono">https://username.github.io</code>) under <em>Authorized JavaScript origins</em>.
                 </p>
             </div>
 
-            <!-- Google Sign In & Sync Actions -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
-                <button id="gdrive-signin-btn" onclick="signInWithGoogle()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+            <!-- Google Sign In / Out & Sync Actions -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+                <button id="gdrive-signin-btn" onclick="signInWithGoogle()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
                     Sign In
                 </button>
+                <button id="gdrive-signout-btn" onclick="signOutFromGoogle()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 transition shadow-sm disabled:opacity-40" disabled>
+                    Sign Out
+                </button>
                 <button id="gdrive-push-btn" onclick="pushToGoogleDrive()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm disabled:opacity-40" disabled>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    Push to Drive
+                    Push
                 </button>
                 <button id="gdrive-pull-btn" onclick="pullFromGoogleDrive()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm disabled:opacity-40" disabled>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    Pull from Drive
+                    Pull
                 </button>
             </div>
 
@@ -317,7 +252,6 @@
     <!-- Top Navigation Header -->
     <header class="no-print sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <!-- Brand -->
             <button onclick="switchView('library')" class="flex items-center gap-2.5 text-left group shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -331,46 +265,41 @@
                 </div>
             </button>
 
-            <!-- Navigation Tabs -->
             <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-0.5">
                 <button id="nav-library" onclick="switchView('library')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Library</button>
                 <button id="nav-editor" onclick="switchView('editor')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Editor</button>
                 <button id="nav-setlists" onclick="switchView('setlists')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Setlists</button>
             </nav>
 
-            <!-- Right Actions -->
             <div class="flex items-center gap-1.5 sm:gap-2">
                 <button onclick="openSyncModal()" title="Google Drive Sync & Backup" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
                     <span class="hidden md:inline">Sync</span>
                 </button>
                 <button onclick="toggleDarkMode()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-                    <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
+    <!-- MAIN CONTENT -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 print-container">
 
-        <!-- ==================== VIEW 1: LIBRARY DASHBOARD ==================== -->
+        <!-- ==================== VIEW 1: LIBRARY ==================== -->
         <section id="view-library" class="no-print space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-extrabold tracking-tight">Song Library</h2>
                     <p id="library-count" class="text-sm text-slate-500 dark:text-slate-400">0 charts saved locally</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="createNewSong()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        New Chart
-                    </button>
-                </div>
+                <button onclick="createNewSong()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    New Chart
+                </button>
             </div>
 
-            <!-- Search & Filter Bar -->
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -382,13 +311,12 @@
                 </button>
             </div>
 
-            <!-- Song Cards Grid -->
             <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ==================== VIEW 2: CHART EDITOR ==================== -->
+        <!-- ==================== VIEW 2: EDITOR ==================== -->
         <section id="view-editor" class="hidden space-y-4">
-            <!-- Editor Toolbar (hidden on print) -->
+            <!-- Editor Toolbar -->
             <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-sm">
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button onclick="undo()" id="btn-undo" title="Undo (Ctrl+Z)" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-35 transition flex items-center gap-1">
@@ -400,18 +328,21 @@
                         <span class="hidden sm:inline">Redo</span>
                     </button>
                     <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
-                    <!-- Zoom / Text Size -->
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+
+                    <!-- Zoom Slider (70% - 130%) -->
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">
                         <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Size</span>
-                        <input id="zoom-slider" type="range" min="0.8" max="1.3" step="0.05" value="1" oninput="updateZoom(this.value)" class="w-16 sm:w-20 accent-indigo-600 cursor-pointer" />
-                        <span id="zoom-label" class="text-[11px] font-mono w-8 text-right">100%</span>
+                        <input id="zoom-slider" type="range" min="0.7" max="1.3" step="0.05" value="1" oninput="updateZoom(this.value)" class="w-16 sm:w-20 accent-indigo-600 cursor-pointer" />
+                        <span id="zoom-label" class="text-[11px] font-mono w-9 text-right">100%</span>
                     </div>
-                    <!-- Sections per Column Slider & Flow Toggle -->
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-                        <button id="flow-toggle-btn" onclick="toggleGridFlow()" title="Toggle Row / Column Flow" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">Col</button>
-                        <input id="per-col-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerCol(this.value)" class="w-16 sm:w-20 accent-indigo-600 cursor-pointer" />
-                        <span id="per-col-label" class="text-[11px] font-mono whitespace-nowrap">4 / col</span>
+
+                    <!-- Per Row Slider (1 - 10) -->
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Per Row</span>
+                        <input id="per-row-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerRow(this.value)" class="w-16 sm:w-20 accent-indigo-600 cursor-pointer" />
+                        <span id="per-row-label" class="text-[11px] font-mono whitespace-nowrap w-12 text-right">4 / row</span>
                     </div>
+
                     <!-- Density Toggle -->
                     <button id="density-btn" onclick="toggleDensity()" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Comfortable</button>
                 </div>
@@ -442,7 +373,6 @@
                         </div>
                     </div>
 
-                    <!-- Auto-calculated Totals -->
                     <div class="flex items-center gap-3 shrink-0 bg-slate-50 dark:bg-slate-800/70 rounded-xl px-4 py-2.5 border border-slate-200/70 dark:border-slate-700/70">
                         <div class="text-center">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Bars</div>
@@ -456,7 +386,6 @@
                     </div>
                 </div>
 
-                <!-- Second Metadata Row -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Genre</label>
@@ -492,7 +421,7 @@
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">BPM & Tap</label>
                         <div class="flex items-center gap-1.5">
-                            <input id="meta-bpm" type="number" min="30" max="300" oninput="updateMeta('bpm', parseInt(this.value) || 120)" class="w-16 px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <input id="meta-bpm" type="number" min="30" max="300" oninput="updateMeta('bpm', parseInt(this.value, 10) || 120)" class="w-16 px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                             <button onclick="tapTempo()" class="no-print flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 transition active:scale-95">
                                 <span id="tap-pulse-dot" class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
                                 TAP
@@ -510,7 +439,7 @@
                 </div>
             </div>
 
-            <!-- Visual Measure Counting Tool (No Audio) -->
+            <!-- Measure Counter Tool -->
             <div class="no-print bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:px-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Counter</span>
@@ -538,10 +467,10 @@
                 </div>
             </div>
 
-            <!-- 3-Tier Chart Grid -->
-            <div id="chart-blocks-grid" class="print-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+            <!-- 3-Tier Chart Grid (Strict Per-Row CSS Grid) -->
+            <div id="chart-blocks-grid" class="chart-row-grid"></div>
 
-            <!-- Add Block Button Bar -->
+            <!-- Add Section Button -->
             <div class="no-print flex justify-center pt-2">
                 <button onclick="addBlock()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -564,19 +493,15 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <!-- Setlist List -->
                 <div id="setlists-sidebar" class="space-y-2.5"></div>
-
-                <!-- Selected Setlist Editor -->
                 <div id="setlist-detail" class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm min-h-[300px]"></div>
             </div>
         </section>
     </main>
 
-    <!-- ==================== PERFORMANCE / STAGE MODE OVERLAY ==================== -->
+    <!-- ==================== STAGE / PERFORMANCE MODE OVERLAY ==================== -->
     <div id="performance-overlay" class="no-print hidden fixed inset-0 z-[95] bg-slate-950 text-white flex flex-col">
-        <!-- Top Stage Bar -->
-        <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <button onclick="closePerformanceMode()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -586,60 +511,82 @@
                     <p id="perf-subtitle" class="text-xs text-slate-400 truncate">Artist • 120 BPM • 4/4 • Straight</p>
                 </div>
             </div>
-            <div id="perf-setlist-nav" class="flex items-center gap-2 shrink-0">
-                <div class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-800 mr-1">
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800">
                     <span class="text-[10px] font-bold uppercase text-slate-400">Per Row</span>
-                    <input id="perf-per-row-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerRow(this.value)" class="w-16 accent-indigo-500 cursor-pointer" />
-                    <span id="perf-per-row-label" class="text-[11px] font-mono text-slate-300 w-10 text-right">4/row</span>
+                    <input id="perf-per-row-slider" type="range" min="1" max="10" step="1" value="4" oninput="updateSectionsPerRow(this.value)" class="w-16 sm:w-20 accent-indigo-500 cursor-pointer" />
+                    <span id="perf-per-row-label" class="text-[11px] font-mono text-slate-300 w-12 text-right">4 / row</span>
                 </div>
-                <button id="perf-prev-btn" onclick="perfNavigate(-1)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition">← Prev</button>
-                <span id="perf-position" class="text-xs font-mono text-slate-400 px-1">1 / 1</span>
-                <button id="perf-next-btn" onclick="perfNavigate(1)" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-30 transition">Next →</button>
+                <div id="perf-setlist-nav" class="flex items-center gap-2">
+                    <button id="perf-prev-btn" onclick="perfNavigate(-1)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition">← Prev</button>
+                    <span id="perf-position" class="text-xs font-mono text-slate-400 px-1">1 / 1</span>
+                    <button id="perf-next-btn" onclick="perfNavigate(1)" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-30 transition">Next →</button>
+                </div>
             </div>
         </div>
 
-        <!-- Stage Cues Strip -->
         <div id="perf-cues" class="px-4 sm:px-6 py-2 bg-slate-900/60 border-b border-slate-800/80 text-xs sm:text-sm text-amber-300 font-medium flex flex-wrap gap-x-6 gap-y-1 shrink-0"></div>
 
-        <!-- Stage Blocks Area -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div id="perf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 max-w-7xl mx-auto"></div>
+            <div id="perf-grid" class="chart-row-grid max-w-7xl mx-auto"></div>
         </div>
     </div>
 
     <script>
-        // ==================== CONSTANTS & DEFAULT COLOR MAP ====================
+        // ==================== CONSTANTS ====================
         const SECTION_OPTIONS = [
             'Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Bridge',
             'Break', 'Solo', 'Interlude', 'Outro', 'Tag'
         ];
-
         const BAR_OPTIONS = [1, 2, 4, 8, 12, 16, 24, 32];
-
         const SECTION_COLORS = {
-            'Intro':      '#3b82f6', // blue
-            'Verse':      '#10b981', // emerald
-            'Pre-Chorus': '#06b6d4', // cyan
-            'Chorus':     '#f59e0b', // amber
-            'Bridge':     '#8b5cf6', // violet
-            'Break':      '#ef4444', // red
-            'Solo':       '#ec4899', // pink
-            'Interlude':  '#6366f1', // indigo
-            'Outro':      '#64748b', // slate
-            'Tag':        '#f97316', // orange
+            'Intro':      '#3b82f6',
+            'Verse':      '#10b981',
+            'Pre-Chorus': '#06b6d4',
+            'Chorus':     '#f59e0b',
+            'Bridge':     '#8b5cf6',
+            'Break':      '#ef4444',
+            'Solo':       '#ec4899',
+            'Interlude':  '#6366f1',
+            'Outro':      '#64748b',
+            'Tag':        '#f97316'
         };
 
-        const COLOR_PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#64748b'];
+        const STORAGE_KEY = 'drumchart_app_data_v2';
+        const GDRIVE_FILE_NAME = 'DrumCharts_Data.json';
 
-        const STORAGE_KEY = 'drumchart_app_data_v1';
-        const GDRIVE_FILE_NAME = 'drumcharts_library.json';
-
-        // ==================== SAMPLE DATA ====================
+        // ==================== DEFAULT SAMPLE DATA ====================
         function getDefaultData() {
             const zzId = 'song_zz_gimme';
             const u2Id = 'song_u2_streets';
             return {
                 songs: [
+                    {
+                        id: u2Id,
+                        title: 'Where the Streets Have No Name',
+                        artist: 'U2',
+                        genre: 'Arena Rock',
+                        feel: 'Straight',
+                        timeSig: '4/4',
+                        bpm: 126,
+                        startCue: 'Organ swell + delay guitar intro (no drums for first 16+ bars)',
+                        gear: '5A sticks, bright crash, booming toms',
+                        favorite: true,
+                        updatedAt: new Date().toISOString(),
+                        blocks: [
+                            { id: 'u1', form: 'Intro', bars: 16, notes: 'Tacet (organ & guitar delay swell). Watch Edge for cue.', color: '#3b82f6' },
+                            { id: 'u2', form: 'Intro', bars: 8, notes: 'Tom rumble build entering quietly -> crescendo to beat 1.', color: '#3b82f6' },
+                            { id: 'u3', form: 'Interlude', bars: 8, notes: 'Full band explodes! Driving 8ths on hi-hat, tom-heavy groove.', color: '#6366f1' },
+                            { id: 'u4', form: 'Verse', bars: 16, notes: '"I want to run..." Steady snare on 2 & 4, open pulse.', color: '#10b981' },
+                            { id: 'u5', form: 'Chorus', bars: 8, notes: 'Big crash accents on 1, soaring feel.', color: '#f59e0b' },
+                            { id: 'u6', form: 'Verse', bars: 16, notes: 'Keep momentum moving forward, subtle snare ghosting.', color: '#10b981' },
+                            { id: 'u7', form: 'Chorus', bars: 8, notes: 'Full open hi-hats / wash ride.', color: '#f59e0b' },
+                            { id: 'u8', form: 'Bridge', bars: 12, notes: 'Pull back slightly to tom pulse, build tension.', color: '#8b5cf6' },
+                            { id: 'u9', form: 'Chorus', bars: 16, notes: 'Double chorus — maximum dynamic peak.', color: '#f59e0b' },
+                            { id: 'u10', form: 'Outro', bars: 16, notes: 'Gradual decrescendo back to delay guitar wash.', color: '#64748b' }
+                        ]
+                    },
                     {
                         id: zzId,
                         title: "Gimme All Your Lovin'",
@@ -650,7 +597,7 @@
                         bpm: 120,
                         startCue: '4-bar kick + hi-hat count-in with guitar riff',
                         gear: '5B sticks, tight dry snare, punchy kick',
-                        favorite: true,
+                        favorite: false,
                         updatedAt: new Date().toISOString(),
                         blocks: [
                             { id: 'b1', form: 'Intro', bars: 8, notes: 'Four-on-the-floor kick, quarter notes on hats. Build snare on bar 8.', color: '#3b82f6' },
@@ -663,32 +610,7 @@
                             { id: 'b8', form: 'Break', bars: 16, notes: 'Second Break (16 bars): Extended riff section, cue band on bar 15.', color: '#ef4444' },
                             { id: 'b9', form: 'Verse', bars: 16, notes: 'Final verse — keep energy high.', color: '#10b981' },
                             { id: 'b10', form: 'Chorus', bars: 8, notes: 'Full crash energy.', color: '#f59e0b' },
-                            { id: 'b11', form: 'Outro', bars: 16, notes: 'Fade groove / hard stop on cue after guitar lick.', color: '#64748b' },
-                        ]
-                    },
-                    {
-                        id: u2Id,
-                        title: 'Where the Streets Have No Name',
-                        artist: 'U2',
-                        genre: 'Arena Rock',
-                        feel: 'Straight',
-                        timeSig: '4/4',
-                        bpm: 126,
-                        startCue: 'Organ swell + delay guitar intro (no drums for first 16+ bars)',
-                        gear: '5A sticks, bright crash, booming toms',
-                        favorite: false,
-                        updatedAt: new Date().toISOString(),
-                        blocks: [
-                            { id: 'u1', form: 'Intro', bars: 16, notes: 'Tacet (organ & guitar delay swell). Watch Edge for cue.', color: '#3b82f6' },
-                            { id: 'u2', form: 'Intro', bars: 8, notes: 'Tom rumble build entering quietly -> crescendo to beat 1.', color: '#3b82f6' },
-                            { id: 'u3', form: 'Interlude', bars: 8, notes: 'Full band explodes! Driving 8ths on hi-hat, tom-heavy groove.', color: '#6366f1' },
-                            { id: 'u4', form: 'Verse', bars: 16, notes: '"I want to run..." Steady snare on 2 & 4, open pulse.', color: '#10b981' },
-                            { id: 'u5', form: 'Chorus', bars: 8, notes: 'Big crash accents on 1, soaring feel.', color: '#f59e0b' },
-                            { id: 'u6', form: 'Verse', bars: 16, notes: 'Keep momentum moving forward, subtle snare ghosting.', color: '#10b981' },
-                            { id: 'u7', form: 'Chorus', bars: 8, notes: 'Full open hi-hats / wash ride.', color: '#f59e0b' },
-                            { id: 'u8', form: 'Bridge', bars: 12, notes: 'Pull back slightly to tom pulse, build tension.', color: '#8b5cf6' },
-                            { id: 'u9', form: 'Chorus', bars: 16, notes: 'Double chorus — maximum dynamic peak.', color: '#f59e0b' },
-                            { id: 'u10', form: 'Outro', bars: 16, notes: 'Gradual decrescendo back to delay guitar wash.', color: '#64748b' },
+                            { id: 'b11', form: 'Outro', bars: 16, notes: 'Fade groove / hard stop on cue after guitar lick.', color: '#64748b' }
                         ]
                     }
                 ],
@@ -710,7 +632,7 @@
             };
         }
 
-        // ==================== APPLICATION STATE ====================
+        // ==================== STATE ====================
         let data = loadData();
         let state = {
             view: 'library',
@@ -720,22 +642,18 @@
             undoStack: [],
             redoStack: [],
             draggedBlockIndex: null,
-            // Counter state
             counterRunning: false,
             counterTimer: null,
             counterBar: 1,
             counterBeat: 1,
-            // Tap tempo state
             tapTimes: [],
-            // Performance mode state
             perfSongId: null,
             perfSetlistId: null,
-            // Google Drive runtime token
             gdriveAccessToken: null,
             gdriveFileId: null
         };
 
-        // ==================== PERSISTENCE ====================
+        // ==================== STORAGE HELPERS ====================
         function loadData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -749,8 +667,8 @@
                         };
                     }
                 }
-            } catch (e) {
-                console.error('Failed to load localStorage:', e);
+            } catch (err) {
+                console.error('Failed to load localStorage:', err);
             }
             return getDefaultData();
         }
@@ -758,7 +676,7 @@
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            } catch (e) {
+            } catch (err) {
                 showToast('Storage warning: could not save locally.', 'error');
             }
         }
@@ -771,7 +689,15 @@
             return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
 
-        // ==================== TOAST & CONFIRM HELPERS ====================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==================== TOAST & CONFIRM ====================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const colors = {
@@ -807,48 +733,20 @@
             confirmCallback = null;
         };
 
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        // ==================== THEME & VISUAL SETTINGS ====================
+        // ==================== SETTINGS & LAYOUT ====================
         function applySettings() {
             const html = document.documentElement;
             if (data.settings.darkMode) html.classList.add('dark');
             else html.classList.remove('dark');
 
-            const zoom = data.settings.zoom || 1;
+            const zoom = Math.min(1.3, Math.max(0.7, parseFloat(data.settings.zoom) || 1));
             document.documentElement.style.setProperty('--chart-scale', zoom);
-            const slider = document.getElementById('zoom-slider');
-            const label = document.getElementById('zoom-label');
-            if (slider) slider.value = zoom;
-            if (label) label.textContent = `${Math.round(zoom * 100)}%`;
+            const zoomSlider = document.getElementById('zoom-slider');
+            const zoomLabel = document.getElementById('zoom-label');
+            if (zoomSlider) zoomSlider.value = zoom;
+            if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
 
-            const perCol = parseInt(data.settings.sectionsPerCol, 10) || 4;
-            const isColFlow = (data.settings.gridFlow || 'col') === 'col';
-            document.documentElement.style.setProperty('--sections-per-col', perCol);
-
-            // Adapt card padding and font scale smoothly as sections per column increase
-            let cardPad = '0.75rem';
-            let fontScale = 1;
-            if (perCol >= 9) { cardPad = '0.35rem'; fontScale = 0.72; }
-            else if (perCol >= 7) { cardPad = '0.42rem'; fontScale = 0.78; }
-            else if (perCol >= 6) { cardPad = '0.5rem'; fontScale = 0.85; }
-            else if (perCol >= 5) { cardPad = '0.58rem'; fontScale = 0.92; }
-            document.documentElement.style.setProperty('--col-card-pad', cardPad);
-            document.documentElement.style.setProperty('--col-card-font-scale', fontScale);
-
-            const perColSlider = document.getElementById('per-col-slider');
-            const perColLabel = document.getElementById('per-col-label');
-            const perfPerColSlider = document.getElementById('perf-per-col-slider');
-            const perfPerColLabel = document.getElementById('perf-per-col-label');
-            const flowBtn = document.getElementById('flow-toggle-btn');
-
-            const perRow = parseInt(data.settings.sectionsPerRow, 10) || parseInt(data.settings.sectionsPerCol, 10) || 4;
+            const perRow = Math.min(10, Math.max(1, parseInt(data.settings.sectionsPerRow, 10) || 4));
             document.documentElement.style.setProperty('--sections-per-row', perRow);
 
             const perRowSlider = document.getElementById('per-row-slider');
@@ -859,49 +757,45 @@
             if (perRowSlider) perRowSlider.value = perRow;
             if (perRowLabel) perRowLabel.textContent = `${perRow} / row`;
             if (perfPerRowSlider) perfPerRowSlider.value = perRow;
-            if (perfPerRowLabel) perfPerRowLabel.textContent = `${perRow}/row`;
+            if (perfPerRowLabel) perfPerRowLabel.textContent = `${perRow} / row`;
 
-            const chartGrid = document.getElementById('chart-blocks-grid');
-            if (chartGrid) {
-                chartGrid.classList.add('chart-row-flow');
-            }
-            const perfGrid = document.getElementById('perf-grid');
-            if (perfGrid) {
-                perfGrid.classList.add('chart-row-flow');
-            }
+            const densityBtn = document.getElementById('density-btn');
+            if (densityBtn) densityBtn.textContent = data.settings.compact ? 'Compact' : 'Comfortable';
 
-            const dBtn = document.getElementById('density-btn');
-            if (dBtn) dBtn.textContent = data.settings.compact ? 'Compact' : 'Comfortable';
+            const cidInput = document.getElementById('gdrive-client-id');
+            if (cidInput) cidInput.value = data.settings.gdriveClientId || '';
 
-            const cid = document.getElementById('gdrive-client-id');
-            if (cid) cid.value = data.settings.gdriveClientId || '';
             updateSyncUI();
         }
 
         function updateSectionsPerRow(val) {
             const num = Math.min(10, Math.max(1, parseInt(val, 10) || 4));
             data.settings.sectionsPerRow = num;
+            document.documentElement.style.setProperty('--sections-per-row', num);
+            const perRowSlider = document.getElementById('per-row-slider');
+            const perRowLabel = document.getElementById('per-row-label');
+            const perfPerRowSlider = document.getElementById('perf-per-row-slider');
+            const perfPerRowLabel = document.getElementById('perf-per-row-label');
+            if (perRowSlider) perRowSlider.value = num;
+            if (perRowLabel) perRowLabel.textContent = `${num} / row`;
+            if (perfPerRowSlider) perfPerRowSlider.value = num;
+            if (perfPerRowLabel) perfPerRowLabel.textContent = `${num} / row`;
             saveData();
-            applySettings();
         }
 
-        function toggleGridFlow() {
-            data.settings.gridFlow = (data.settings.gridFlow || 'col') === 'col' ? 'row' : 'col';
+        function updateZoom(val) {
+            const zoom = Math.min(1.3, Math.max(0.7, parseFloat(val) || 1));
+            data.settings.zoom = zoom;
+            document.documentElement.style.setProperty('--chart-scale', zoom);
+            const zoomLabel = document.getElementById('zoom-label');
+            if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
             saveData();
-            applySettings();
         }
 
         function toggleDarkMode() {
             data.settings.darkMode = !data.settings.darkMode;
             saveData();
             applySettings();
-        }
-
-        function updateZoom(val) {
-            data.settings.zoom = parseFloat(val);
-            document.documentElement.style.setProperty('--chart-scale', val);
-            document.getElementById('zoom-label').textContent = `${Math.round(val * 100)}%`;
-            saveData();
         }
 
         function toggleDensity() {
@@ -1086,6 +980,7 @@
                     { id: generateId('blk'), form: 'Intro', bars: 4, notes: '', color: SECTION_COLORS['Intro'] },
                     { id: generateId('blk'), form: 'Verse', bars: 8, notes: '', color: SECTION_COLORS['Verse'] },
                     { id: generateId('blk'), form: 'Chorus', bars: 8, notes: '', color: SECTION_COLORS['Chorus'] },
+                    { id: generateId('blk'), form: 'Outro', bars: 4, notes: '', color: SECTION_COLORS['Outro'] }
                 ]
             };
             data.songs.unshift(song);
@@ -1144,7 +1039,7 @@
             });
         }
 
-        // ==================== CHART EDITOR ====================
+        // ==================== EDITOR VIEW ====================
         function renderEditor() {
             const song = getCurrentSong();
             if (!song) {
@@ -1199,10 +1094,8 @@
                 const custom = prompt('Enter custom time signature (e.g. 9/8 or 11/8):', '9/8');
                 if (custom && /^\d+\/\d+$/.test(custom.trim())) {
                     updateMeta('timeSig', custom.trim());
-                    renderEditor();
-                } else {
-                    renderEditor();
                 }
+                renderEditor();
                 return;
             }
             updateMeta('timeSig', val);
@@ -1217,7 +1110,6 @@
             document.getElementById('calc-duration').textContent = stats.durationText;
         }
 
-        // Tap Tempo
         function tapTempo() {
             const now = performance.now();
             const dot = document.getElementById('tap-pulse-dot');
@@ -1243,7 +1135,6 @@
             }
         }
 
-        // Render 3-Tier Chart Cards
         function renderChartBlocks() {
             const song = getCurrentSong();
             if (!song) return;
@@ -1278,12 +1169,12 @@
                      ondrop="handleDrop(event, ${index})"
                      ondragend="handleDragEnd(event)"
                      style="border-top: 5px solid ${color};"
-                     class="chart-grid-card ${isActive ? 'active-measure-card' : ''} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col ${padClass} relative group">
+                     class="chart-grid-card ${isActive ? 'active-measure-card' : ''} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col ${padClass} relative">
 
-                    <!-- Tier 1: Song Form + Color Picker -->
-                    <div class="flex items-center justify-between gap-2">
+                    <!-- Tier 1: Song Form + Color -->
+                    <div class="flex items-center justify-between gap-2 min-w-0">
                         <div class="flex items-center gap-1.5 flex-1 min-w-0">
-                            <span class="no-print cursor-grab active:cursor-grabbing text-slate-300 dark:text-slate-600 hover:text-slate-500" title="Drag to reorder">⋮⋮</span>
+                            <span class="no-print cursor-grab active:cursor-grabbing text-slate-300 dark:text-slate-600 hover:text-slate-500 shrink-0" title="Drag to reorder">⋮⋮</span>
                             <select onchange="updateBlockForm(${index}, this.value)"
                                     style="color: ${color};"
                                     class="font-extrabold text-[1em] bg-transparent focus:outline-none cursor-pointer truncate max-w-full">
@@ -1293,24 +1184,24 @@
                         <input type="color" value="${color}" onchange="updateBlockColor(${index}, this.value)" title="Section color" class="no-print w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0" />
                     </div>
 
-                    <!-- Tier 2: Bar Count -->
-                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 rounded-xl px-2.5 py-1.5">
-                        <div class="flex items-center gap-1.5">
+                    <!-- Tier 2: Bar Count & Range -->
+                    <div class="flex items-center justify-between gap-1 bg-slate-50 dark:bg-slate-800/70 rounded-xl px-2.5 py-1.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
                             <span class="text-[0.68em] font-bold uppercase tracking-wider text-slate-400">Bars</span>
-                            <select onchange="updateBlockBars(${index}, this.value)" class="font-extrabold text-[1.15em] bg-transparent text-slate-900 dark:text-white focus:outline-none cursor-pointer">
+                            <select onchange="updateBlockBars(${index}, this.value)" class="font-extrabold text-[1.12em] bg-transparent text-slate-900 dark:text-white focus:outline-none cursor-pointer">
                                 ${barOptionsHtml}
                             </select>
                         </div>
-                        <span class="text-[0.68em] font-mono text-slate-400">m.${startBar}–${endBar}</span>
+                        <span class="text-[0.68em] font-mono text-slate-400 shrink-0">m.${startBar}–${endBar}</span>
                     </div>
 
-                    <!-- Tier 3: Drumming Notes / Comments -->
+                    <!-- Tier 3: Drumming Notes -->
                     <textarea oninput="updateBlockNotes(${index}, this.value)"
                               rows="${compact ? 2 : 3}"
                               placeholder="Fills, hits, dynamics, lyric cue..."
-                              class="w-full text-[0.82em] leading-snug bg-transparent text-slate-700 dark:text-slate-300 placeholder:text-slate-400/70 focus:outline-none resize-none border border-transparent focus:border-slate-200 dark:focus:border-slate-700 rounded-lg p-1 -m-1">${escapeHtml(block.notes || '')}</textarea>
+                              class="w-full flex-1 text-[0.82em] leading-snug bg-transparent text-slate-700 dark:text-slate-300 placeholder:text-slate-400/70 focus:outline-none resize-none border border-transparent focus:border-slate-200 dark:focus:border-slate-700 rounded-lg p-1 -m-1">${escapeHtml(block.notes || '')}</textarea>
 
-                    <!-- Block Manipulation Controls (hidden on print) -->
+                    <!-- Controls -->
                     <div class="no-print flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
                         <div class="flex items-center gap-0.5">
                             <button onclick="moveBlock(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Move Left" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25">←</button>
@@ -1327,7 +1218,6 @@
             }).join('');
         }
 
-        // Block Operations
         function addBlock(atIndex = null) {
             const song = getCurrentSong();
             if (!song) return;
@@ -1430,7 +1320,6 @@
             renderChartBlocks();
         }
 
-        // Drag and Drop
         function handleDragStart(e, index) {
             state.draggedBlockIndex = index;
             e.currentTarget.classList.add('dragging');
@@ -1461,7 +1350,7 @@
             state.draggedBlockIndex = null;
         }
 
-        // ==================== VISUAL MEASURE COUNTER ====================
+        // ==================== MEASURE COUNTER ====================
         function getActiveBlockIndexForBar(barNum) {
             const song = getCurrentSong();
             if (!song) return -1;
@@ -1690,7 +1579,7 @@
             renderSetlists();
         }
 
-        // ==================== PERFORMANCE / STAGE MODE ====================
+        // ==================== STAGE / PERFORMANCE MODE ====================
         function openPerformanceMode(songId, setlistId) {
             if (!songId) return;
             state.perfSongId = songId;
@@ -1738,20 +1627,25 @@
                 nav.classList.add('hidden');
             }
 
+            let cumulativeBar = 1;
             document.getElementById('perf-grid').innerHTML = song.blocks.map(b => {
+                const startBar = cumulativeBar;
+                const endBar = cumulativeBar + (parseInt(b.bars, 10) || 0) - 1;
+                cumulativeBar = endBar + 1;
                 const color = b.color || SECTION_COLORS[b.form] || '#64748b';
                 return `
-                <div style="border-top: 6px solid ${color};" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <span style="color: ${color};" class="text-xl font-extrabold uppercase tracking-tight">${escapeHtml(b.form)}</span>
-                        <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-white text-lg font-extrabold">${b.bars} bars</span>
+                <div style="border-top: 6px solid ${color};" class="perf-grid-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span style="color: ${color};" class="text-lg sm:text-xl font-extrabold uppercase tracking-tight truncate">${escapeHtml(b.form)}</span>
+                        <span class="px-2 py-1 rounded-xl bg-slate-800 text-white text-sm sm:text-base font-extrabold shrink-0">${b.bars} bars</span>
                     </div>
+                    <div class="text-[11px] font-mono text-slate-400">m.${startBar}–${endBar}</div>
                     <p class="text-sm sm:text-base text-slate-200 leading-snug whitespace-pre-wrap">${escapeHtml(b.notes || '—')}</p>
                 </div>`;
             }).join('');
         }
 
-        // Keyboard shortcuts
+        // Keyboard Shortcuts
         document.addEventListener('keydown', (e) => {
             const perfOpen = !document.getElementById('performance-overlay').classList.contains('hidden');
             if (perfOpen) {
@@ -1765,6 +1659,12 @@
                     e.preventDefault();
                     if (e.shiftKey) redo();
                     else undo();
+                }
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && state.view === 'editor') {
+                if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                    redo();
                 }
             }
         });
@@ -1790,17 +1690,20 @@
             const lastTime = document.getElementById('sync-last-time');
             const pushBtn = document.getElementById('gdrive-push-btn');
             const pullBtn = document.getElementById('gdrive-pull-btn');
+            const signOutBtn = document.getElementById('gdrive-signout-btn');
 
             if (state.gdriveAccessToken) {
                 statusText.textContent = 'Connected to Google Drive';
                 statusText.className = 'text-emerald-600 dark:text-emerald-400 font-semibold ml-1';
                 pushBtn.disabled = false;
                 pullBtn.disabled = false;
+                signOutBtn.disabled = false;
             } else {
                 statusText.textContent = 'Not signed in (using local storage)';
                 statusText.className = 'text-slate-600 dark:text-slate-300 ml-1';
                 pushBtn.disabled = true;
                 pullBtn.disabled = true;
+                signOutBtn.disabled = true;
             }
 
             lastTime.textContent = data.settings.lastSynced ? `Synced: ${new Date(data.settings.lastSynced).toLocaleString()}` : '';
@@ -1813,7 +1716,7 @@
                 return;
             }
             if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-                showToast('Google Identity Services script failed to load. Check your connection.', 'error');
+                showToast('Google Identity Services failed to load. Check your connection.', 'error');
                 return;
             }
             const tokenClient = google.accounts.oauth2.initTokenClient({
@@ -1830,6 +1733,17 @@
                 }
             });
             tokenClient.requestAccessToken({ prompt: 'select_account' });
+        }
+
+        function signOutFromGoogle() {
+            const token = state.gdriveAccessToken;
+            if (token && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+                google.accounts.oauth2.revoke(token, () => {});
+            }
+            state.gdriveAccessToken = null;
+            state.gdriveFileId = null;
+            updateSyncUI();
+            showToast('Signed out of Google Drive', 'info');
         }
 
         async function findDriveFileId() {
@@ -1902,6 +1816,7 @@
                 }
                 state.gdriveFileId = fileId;
                 data = {
+                    ...getDefaultData(),
                     ...remote,
                     settings: { ...data.settings, ...(remote.settings || {}), lastSynced: new Date().toISOString() }
                 };
@@ -1915,7 +1830,6 @@
             }
         }
 
-        // Instant JSON Export / Import
         function exportJSON() {
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1924,7 +1838,7 @@
             a.download = GDRIVE_FILE_NAME;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Exported drumcharts_library.json', 'success');
+            showToast(`Exported ${GDRIVE_FILE_NAME}`, 'success');
         }
 
         function importJSON(event) {
