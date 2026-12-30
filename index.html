@@ -173,16 +173,16 @@
         </div>
     </div>
 
-    <!-- Google Drive Sync & Backup Modal -->
+    <!-- Google Drive Sync, Palette & Settings Modal -->
     <div id="sync-modal" class="no-print hidden fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 my-8">
             <div class="flex items-start justify-between gap-3 mb-5">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold">Google Drive Sync & Backup</h2>
+                        <h2 class="text-lg font-bold">Sync, Settings & Palette</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Saves <code class="font-mono text-indigo-600 dark:text-indigo-400">DrumCharts_Data.json</code> privately to your Drive</p>
                     </div>
                 </div>
@@ -231,6 +231,20 @@
                 </button>
             </div>
 
+            <!-- Configurable Section Color Palette (Option 4) -->
+            <div class="pt-4 pb-5 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Palette des sections</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Couleurs globales appliquées automatiquement selon le nom du bloc</p>
+                    </div>
+                    <button onclick="resetColorPalette()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0">
+                        Réinitialiser les couleurs
+                    </button>
+                </div>
+                <div id="palette-pickers-grid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
             <!-- Instant JSON Backup / Restore -->
             <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
                 <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">Instant Offline Backup (JSON)</p>
@@ -272,7 +286,7 @@
             </nav>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <button onclick="openSyncModal()" title="Google Drive Sync & Backup" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 transition">
+                <button onclick="openSyncModal()" title="Google Drive Sync, Settings & Color Palette" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
                     <span class="hidden md:inline">Sync</span>
                 </button>
@@ -364,7 +378,12 @@
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div class="sm:col-span-2 lg:col-span-2">
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Song Title</label>
+                            <div class="flex items-center gap-2 mb-1">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Song Title</label>
+                                <button id="meta-fav-btn" onclick="toggleCurrentSongFavorite()" title="Toggle Favorite" class="no-print p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <svg id="meta-fav-icon" class="w-4 h-4 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                                </button>
+                            </div>
                             <input id="meta-title" type="text" oninput="updateMeta('title', this.value)" placeholder="Song Title" class="w-full text-xl sm:text-2xl font-extrabold bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-indigo-500 focus:outline-none pb-0.5" />
                         </div>
                         <div>
@@ -541,23 +560,38 @@
             'Break', 'Solo', 'Interlude', 'Outro', 'Tag'
         ];
         const BAR_OPTIONS = [1, 2, 4, 8, 12, 16, 24, 32];
-        const SECTION_COLORS = {
-            'Intro':      '#3b82f6',
-            'Verse':      '#10b981',
-            'Pre-Chorus': '#06b6d4',
-            'Chorus':     '#f59e0b',
-            'Bridge':     '#8b5cf6',
-            'Break':      '#ef4444',
-            'Solo':       '#ec4899',
-            'Interlude':  '#6366f1',
-            'Outro':      '#64748b',
-            'Tag':        '#f97316'
+
+        // Configurable Global Color Palette (Option 4)
+        const DEFAULT_COLORS = {
+            intro: '#3b82f6',
+            verse: '#10b981',
+            prechorus: '#8b5cf6',
+            chorus: '#f59e0b',
+            bridge: '#a855f7',
+            solo: '#ec4899',
+            break: '#64748b',
+            interlude: '#06b6d4',
+            outro: '#ef4444',
+            default: '#94a3b8'
         };
+
+        const PALETTE_LABELS = [
+            { key: 'intro', label: 'Intro' },
+            { key: 'verse', label: 'Verse' },
+            { key: 'prechorus', label: 'Pre-Chorus' },
+            { key: 'chorus', label: 'Chorus' },
+            { key: 'bridge', label: 'Bridge' },
+            { key: 'solo', label: 'Solo' },
+            { key: 'break', label: 'Break' },
+            { key: 'interlude', label: 'Interlude' },
+            { key: 'outro', label: 'Outro' },
+            { key: 'default', label: 'Autre' }
+        ];
 
         const STORAGE_KEY = 'drumchart_app_data_v2';
         const GDRIVE_FILE_NAME = 'DrumCharts_Data.json';
 
-        // ==================== DEFAULT SAMPLE DATA ====================
+        // ==================== DEFAULT SAMPLE DATA (no hardcoded block colors) ====================
         function getDefaultData() {
             const zzId = 'song_zz_gimme';
             const u2Id = 'song_u2_streets';
@@ -576,16 +610,16 @@
                         favorite: true,
                         updatedAt: new Date().toISOString(),
                         blocks: [
-                            { id: 'u1', form: 'Intro', bars: 16, notes: 'Tacet (organ & guitar delay swell). Watch Edge for cue.', color: '#3b82f6' },
-                            { id: 'u2', form: 'Intro', bars: 8, notes: 'Tom rumble build entering quietly -> crescendo to beat 1.', color: '#3b82f6' },
-                            { id: 'u3', form: 'Interlude', bars: 8, notes: 'Full band explodes! Driving 8ths on hi-hat, tom-heavy groove.', color: '#6366f1' },
-                            { id: 'u4', form: 'Verse', bars: 16, notes: '"I want to run..." Steady snare on 2 & 4, open pulse.', color: '#10b981' },
-                            { id: 'u5', form: 'Chorus', bars: 8, notes: 'Big crash accents on 1, soaring feel.', color: '#f59e0b' },
-                            { id: 'u6', form: 'Verse', bars: 16, notes: 'Keep momentum moving forward, subtle snare ghosting.', color: '#10b981' },
-                            { id: 'u7', form: 'Chorus', bars: 8, notes: 'Full open hi-hats / wash ride.', color: '#f59e0b' },
-                            { id: 'u8', form: 'Bridge', bars: 12, notes: 'Pull back slightly to tom pulse, build tension.', color: '#8b5cf6' },
-                            { id: 'u9', form: 'Chorus', bars: 16, notes: 'Double chorus — maximum dynamic peak.', color: '#f59e0b' },
-                            { id: 'u10', form: 'Outro', bars: 16, notes: 'Gradual decrescendo back to delay guitar wash.', color: '#64748b' }
+                            { id: 'u1', form: 'Intro', bars: 16, notes: 'Tacet (organ & guitar delay swell). Watch Edge for cue.' },
+                            { id: 'u2', form: 'Intro', bars: 8, notes: 'Tom rumble build entering quietly -> crescendo to beat 1.' },
+                            { id: 'u3', form: 'Interlude', bars: 8, notes: 'Full band explodes! Driving 8ths on hi-hat, tom-heavy groove.' },
+                            { id: 'u4', form: 'Verse', bars: 16, notes: '"I want to run..." Steady snare on 2 & 4, open pulse.' },
+                            { id: 'u5', form: 'Chorus', bars: 8, notes: 'Big crash accents on 1, soaring feel.' },
+                            { id: 'u6', form: 'Verse', bars: 16, notes: 'Keep momentum moving forward, subtle snare ghosting.' },
+                            { id: 'u7', form: 'Chorus', bars: 8, notes: 'Full open hi-hats / wash ride.' },
+                            { id: 'u8', form: 'Bridge', bars: 12, notes: 'Pull back slightly to tom pulse, build tension.' },
+                            { id: 'u9', form: 'Chorus', bars: 16, notes: 'Double chorus — maximum dynamic peak.' },
+                            { id: 'u10', form: 'Outro', bars: 16, notes: 'Gradual decrescendo back to delay guitar wash.' }
                         ]
                     },
                     {
@@ -601,17 +635,17 @@
                         favorite: false,
                         updatedAt: new Date().toISOString(),
                         blocks: [
-                            { id: 'b1', form: 'Intro', bars: 8, notes: 'Four-on-the-floor kick, quarter notes on hats. Build snare on bar 8.', color: '#3b82f6' },
-                            { id: 'b2', form: 'Verse', bars: 16, notes: 'Tight groove, snare on 2 & 4. Keep dynamics locked.', color: '#10b981' },
-                            { id: 'b3', form: 'Chorus', bars: 8, notes: '"Gimme all your lovin\'" — open hats slightly, big backbeat.', color: '#f59e0b' },
-                            { id: 'b4', form: 'Break', bars: 8, notes: 'First Break (8 bars): Main riff turnaround, punchy accent hits.', color: '#ef4444' },
-                            { id: 'b5', form: 'Verse', bars: 16, notes: 'Bring hats back down. Solid pocket.', color: '#10b981' },
-                            { id: 'b6', form: 'Chorus', bars: 8, notes: 'Drive into guitar solo with big fill on bar 8.', color: '#f59e0b' },
-                            { id: 'b7', form: 'Solo', bars: 16, notes: 'Guitar solo — ride bell or wash crash on 1 & 3.', color: '#ec4899' },
-                            { id: 'b8', form: 'Break', bars: 16, notes: 'Second Break (16 bars): Extended riff section, cue band on bar 15.', color: '#ef4444' },
-                            { id: 'b9', form: 'Verse', bars: 16, notes: 'Final verse — keep energy high.', color: '#10b981' },
-                            { id: 'b10', form: 'Chorus', bars: 8, notes: 'Full crash energy.', color: '#f59e0b' },
-                            { id: 'b11', form: 'Outro', bars: 16, notes: 'Fade groove / hard stop on cue after guitar lick.', color: '#64748b' }
+                            { id: 'b1', form: 'Intro', bars: 8, notes: 'Four-on-the-floor kick, quarter notes on hats. Build snare on bar 8.' },
+                            { id: 'b2', form: 'Verse', bars: 16, notes: 'Tight groove, snare on 2 & 4. Keep dynamics locked.' },
+                            { id: 'b3', form: 'Chorus', bars: 8, notes: '"Gimme all your lovin\'" — open hats slightly, big backbeat.' },
+                            { id: 'b4', form: 'Break', bars: 8, notes: 'First Break (8 bars): Main riff turnaround, punchy accent hits.' },
+                            { id: 'b5', form: 'Verse', bars: 16, notes: 'Bring hats back down. Solid pocket.' },
+                            { id: 'b6', form: 'Chorus', bars: 8, notes: 'Drive into guitar solo with big fill on bar 8.' },
+                            { id: 'b7', form: 'Solo', bars: 16, notes: 'Guitar solo — ride bell or wash crash on 1 & 3.' },
+                            { id: 'b8', form: 'Break', bars: 16, notes: 'Second Break (16 bars): Extended riff section, cue band on bar 15.' },
+                            { id: 'b9', form: 'Verse', bars: 16, notes: 'Final verse — keep energy high.' },
+                            { id: 'b10', form: 'Chorus', bars: 8, notes: 'Full crash energy.' },
+                            { id: 'b11', form: 'Outro', bars: 16, notes: 'Fade groove / hard stop on cue after guitar lick.' }
                         ]
                     }
                 ],
@@ -628,10 +662,67 @@
                     compact: false,
                     stageCompact: false,
                     sectionsPerRow: 4,
+                    colors: { ...DEFAULT_COLORS },
                     gdriveClientId: '',
                     lastSynced: null
                 }
             };
+        }
+
+        // ==================== COLOR PALETTE RESOLUTION ====================
+        function getPalette() {
+            return { ...DEFAULT_COLORS, ...(data.settings.colors || {}) };
+        }
+
+        function getBlockColor(block) {
+            if (block && block.color) return block.color;
+            const form = String((block && block.form) || '').toLowerCase().replace(/[^a-z]/g, '');
+            const palette = getPalette();
+
+            if (form.startsWith('intro')) return palette.intro;
+            if (form.startsWith('prechorus') || form.startsWith('pre')) return palette.prechorus;
+            if (form.startsWith('verse') || form.startsWith('couplet')) return palette.verse;
+            if (form.startsWith('chorus') || form.startsWith('refrain')) return palette.chorus;
+            if (form.startsWith('bridge') || form.startsWith('pont')) return palette.bridge;
+            if (form.startsWith('solo')) return palette.solo;
+            if (form.startsWith('break')) return palette.break;
+            if (form.startsWith('interlude')) return palette.interlude;
+            if (form.startsWith('outro') || form.startsWith('fin')) return palette.outro;
+
+            return palette.default;
+        }
+
+        function renderPalettePickers() {
+            const container = document.getElementById('palette-pickers-grid');
+            if (!container) return;
+            const palette = getPalette();
+            container.innerHTML = PALETTE_LABELS.map(({ key, label }) => `
+                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition">
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${label}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] font-mono text-slate-400 uppercase hidden sm:inline">${palette[key]}</span>
+                        <input type="color" value="${palette[key]}" oninput="updatePaletteColor('${key}', this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        function updatePaletteColor(key, value) {
+            if (!data.settings.colors) data.settings.colors = { ...DEFAULT_COLORS };
+            data.settings.colors[key] = value;
+            saveData();
+            renderPalettePickers();
+            if (state.view === 'editor') renderChartBlocks();
+            if (!document.getElementById('performance-overlay').classList.contains('hidden')) renderPerformanceMode();
+        }
+
+        function resetColorPalette() {
+            data.settings.colors = { ...DEFAULT_COLORS };
+            saveData();
+            renderPalettePickers();
+            if (state.view === 'editor') renderChartBlocks();
+            if (!document.getElementById('performance-overlay').classList.contains('hidden')) renderPerformanceMode();
+            showToast('Palette réinitialisée', 'success');
         }
 
         // ==================== STATE ====================
@@ -657,22 +748,30 @@
 
         // ==================== STORAGE HELPERS ====================
         function loadData() {
+            const defaults = getDefaultData();
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.songs)) {
                         return {
-                            ...getDefaultData(),
+                            ...defaults,
                             ...parsed,
-                            settings: { ...getDefaultData().settings, ...(parsed.settings || {}) }
+                            settings: {
+                                ...defaults.settings,
+                                ...(parsed.settings || {}),
+                                colors: {
+                                    ...DEFAULT_COLORS,
+                                    ...((parsed.settings && parsed.settings.colors) || {})
+                                }
+                            }
                         };
                     }
                 }
             } catch (err) {
                 console.error('Failed to load localStorage:', err);
             }
-            return getDefaultData();
+            return defaults;
         }
 
         function saveData() {
@@ -778,6 +877,7 @@
             const cidInput = document.getElementById('gdrive-client-id');
             if (cidInput) cidInput.value = data.settings.gdriveClientId || '';
 
+            renderPalettePickers();
             updateSyncUI();
         }
 
@@ -997,10 +1097,10 @@
                 favorite: false,
                 updatedAt: new Date().toISOString(),
                 blocks: [
-                    { id: generateId('blk'), form: 'Intro', bars: 4, notes: '', color: SECTION_COLORS['Intro'] },
-                    { id: generateId('blk'), form: 'Verse', bars: 8, notes: '', color: SECTION_COLORS['Verse'] },
-                    { id: generateId('blk'), form: 'Chorus', bars: 8, notes: '', color: SECTION_COLORS['Chorus'] },
-                    { id: generateId('blk'), form: 'Outro', bars: 4, notes: '', color: SECTION_COLORS['Outro'] }
+                    { id: generateId('blk'), form: 'Intro', bars: 4, notes: '' },
+                    { id: generateId('blk'), form: 'Verse', bars: 8, notes: '' },
+                    { id: generateId('blk'), form: 'Chorus', bars: 8, notes: '' },
+                    { id: generateId('blk'), form: 'Outro', bars: 4, notes: '' }
                 ]
             };
             data.songs.unshift(song);
@@ -1025,7 +1125,27 @@
             if (!song) return;
             song.favorite = !song.favorite;
             saveData();
-            renderLibrary();
+            if (state.view === 'library') renderLibrary();
+            if (state.view === 'editor') updateMetaFavIcon();
+        }
+
+        function toggleCurrentSongFavorite() {
+            const song = getCurrentSong();
+            if (!song) return;
+            toggleFavorite(song.id);
+        }
+
+        function updateMetaFavIcon() {
+            const song = getCurrentSong();
+            const icon = document.getElementById('meta-fav-icon');
+            if (!song || !icon) return;
+            if (song.favorite) {
+                icon.setAttribute('fill', 'currentColor');
+                icon.className = 'w-4 h-4 text-amber-400';
+            } else {
+                icon.setAttribute('fill', 'none');
+                icon.className = 'w-4 h-4 text-slate-300 dark:text-slate-600';
+            }
         }
 
         function duplicateSong(id) {
@@ -1090,6 +1210,7 @@
                 tsSelect.value = s.timeSig;
             }
 
+            updateMetaFavIcon();
             updateSongStatsDisplay();
             updateUndoRedoButtons();
             renderCounterBeats();
@@ -1170,7 +1291,8 @@
                 const endBar = cumulativeBar + (parseInt(block.bars, 10) || 0) - 1;
                 cumulativeBar = endBar + 1;
                 const isActive = state.counterRunning && index === activeBlockIdx;
-                const color = block.color || SECTION_COLORS[block.form] || '#64748b';
+                const color = getBlockColor(block);
+                const hasOverride = Boolean(block.color);
 
                 const formOptionsHtml = SECTION_OPTIONS.map(opt =>
                     `<option value="${opt}" ${block.form === opt ? 'selected' : ''}>${opt}</option>`
@@ -1191,7 +1313,7 @@
                      style="border-top: 5px solid ${color};"
                      class="chart-grid-card ${isActive ? 'active-measure-card' : ''} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col ${padClass} relative">
 
-                    <!-- Tier 1: Song Form + Color -->
+                    <!-- Tier 1: Song Form + Optional Color Override -->
                     <div class="flex items-center justify-between gap-2 min-w-0">
                         <div class="flex items-center gap-1.5 flex-1 min-w-0">
                             <span class="no-print cursor-grab active:cursor-grabbing text-slate-300 dark:text-slate-600 hover:text-slate-500 shrink-0" title="Drag to reorder">⋮⋮</span>
@@ -1201,7 +1323,10 @@
                                 ${formOptionsHtml}
                             </select>
                         </div>
-                        <input type="color" value="${color}" onchange="updateBlockColor(${index}, this.value)" title="Section color" class="no-print w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0" />
+                        <div class="no-print flex items-center gap-1 shrink-0">
+                            ${hasOverride ? `<button onclick="clearBlockColor(${index})" title="Reset to palette color" class="text-[10px] text-slate-400 hover:text-rose-500 leading-none">↺</button>` : ''}
+                            <input type="color" value="${color}" onchange="updateBlockColor(${index}, this.value)" title="${hasOverride ? 'Custom override color' : 'Override palette color for this block'}" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0" />
+                        </div>
                     </div>
 
                     <!-- Tier 2: Bar Count & Range -->
@@ -1246,8 +1371,7 @@
                 id: generateId('blk'),
                 form: 'Verse',
                 bars: 8,
-                notes: '',
-                color: SECTION_COLORS['Verse']
+                notes: ''
             };
             if (atIndex === null) song.blocks.push(newBlock);
             else song.blocks.splice(atIndex, 0, newBlock);
@@ -1270,7 +1394,6 @@
             }
             pushUndoState();
             song.blocks[index].form = val;
-            if (SECTION_COLORS[val]) song.blocks[index].color = SECTION_COLORS[val];
             saveData();
             renderChartBlocks();
         }
@@ -1296,6 +1419,15 @@
             if (!song) return;
             pushUndoState();
             song.blocks[index].color = color;
+            saveData();
+            renderChartBlocks();
+        }
+
+        function clearBlockColor(index) {
+            const song = getCurrentSong();
+            if (!song) return;
+            pushUndoState();
+            delete song.blocks[index].color;
             saveData();
             renderChartBlocks();
         }
@@ -1656,7 +1788,7 @@
                 const startBar = cumulativeBar;
                 const endBar = cumulativeBar + (parseInt(b.bars, 10) || 0) - 1;
                 cumulativeBar = endBar + 1;
-                const color = b.color || SECTION_COLORS[b.form] || '#64748b';
+                const color = getBlockColor(b);
 
                 if (isCompact) {
                     return `
@@ -1704,6 +1836,7 @@
 
         // ==================== GOOGLE DRIVE SYNC & JSON BACKUP ====================
         function openSyncModal() {
+            renderPalettePickers();
             document.getElementById('sync-modal').classList.remove('hidden');
             updateSyncUI();
         }
@@ -1851,7 +1984,15 @@
                 data = {
                     ...getDefaultData(),
                     ...remote,
-                    settings: { ...data.settings, ...(remote.settings || {}), lastSynced: new Date().toISOString() }
+                    settings: {
+                        ...data.settings,
+                        ...(remote.settings || {}),
+                        colors: {
+                            ...DEFAULT_COLORS,
+                            ...((remote.settings && remote.settings.colors) || data.settings.colors || {})
+                        },
+                        lastSynced: new Date().toISOString()
+                    }
                 };
                 state.currentSongId = data.songs[0]?.id || null;
                 saveData();
@@ -1887,7 +2028,14 @@
                     data = {
                         ...getDefaultData(),
                         ...imported,
-                        settings: { ...data.settings, ...(imported.settings || {}) }
+                        settings: {
+                            ...data.settings,
+                            ...(imported.settings || {}),
+                            colors: {
+                                ...DEFAULT_COLORS,
+                                ...((imported.settings && imported.settings.colors) || data.settings.colors || {})
+                            }
+                        }
                     };
                     state.currentSongId = data.songs[0]?.id || null;
                     saveData();
